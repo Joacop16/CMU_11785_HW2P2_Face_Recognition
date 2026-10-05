@@ -25,7 +25,6 @@ import glob
 import wandb
 from pytorch_metric_learning import samplers
 import csv
-import kaggle
 import pprint
 
 DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
@@ -33,6 +32,8 @@ print("Device: ", DEVICE)
 os.chdir("/jet/home/penuelap")  # python equivalent of %cd /jet/home/penuelap
 os.environ['KAGGLE_USERNAME'] = "joaquinpenuelaparra" # TODO: Verify in Settings
 os.environ['KAGGLE_API_TOKEN'] = "KGAT_84bebbb8b8d75069e0f81e79ac508981" # TODO: Add Access Token (must be the new token starting with "KGAT_")
+import kaggle
+
 api = kaggle.api  # Already authenticated on import
 api.competitions_list_cli()
 
