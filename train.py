@@ -1141,10 +1141,11 @@ def train_sweep():
     torch.cuda.empty_cache()
     gc.collect()
 
-# sweep_id = wandb.sweep(sweep_config, project="HW2P2")
+sweep_id = wandb.sweep(sweep_config, project="HW2P2")
 # count = number of trials to run. Running this again later with the same sweep_id
 # (e.g. from a different machine) resumes the same search instead of starting over.
 # Dropping optimizer from the search shrank this to a 3-dimensional problem
 # (learning_rate, weight_decay, batch_size), so fewer trials are needed to cover it
 # well than the original 5-dimensional version.
-wandb.agent(sweep_id="tfj5x7iq", project="HW2P2", function=train_sweep, count=20, )
+# wandb.agent(sweep_id="tfj5x7iq", project="HW2P2", function=train_sweep, count=20, )
+wandb.agent(sweep_id, project="HW2P2", function=train_sweep, count=20)
