@@ -1041,23 +1041,23 @@ sweep_config['metric'] = metric
 parameters_dict = {
     'learning_rate': {
         'distribution': 'log_uniform_values',
-        'min': 3e-3,
+        'min': 2e-2,
         'max': 1e-1
     },
     'weight_decay': {
         'distribution': 'log_uniform_values',
-        'min': 1e-5,
-        'max': 1e-2
+        'min': 5e-4,
+        'max': 2e-3
     },
     'batch_size': {
-        'values': [64, 128, 256]
+        'values': [256]
     },
     'momentum': {
         'value': 0.9
     },
     'epochs': {
         # Short per-trial budget — just enough to rank configs, not to fully train
-        'value': 10
+        'value': 20
     }
 }
 sweep_config['parameters'] = parameters_dict
