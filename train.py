@@ -65,17 +65,17 @@ data_path = os.path.join(LOCAL, 'hw2p2_data')
 
 config = {
     'data_root': data_path,
-    'batch_size': 64,  # Increase this if your GPU can handle it
-    'lr': 0.01,
-    'epochs': 20,  # 20 epochs is recommended ONLY for the early submission - you will have to train for much longer typically.
+    'batch_size': 256,  # Increase this if your GPU can handle it
+    'lr': 0.082174,
+    'epochs': 100,  # 20 epochs is recommended ONLY for the early submission - you will have to train for much longer typically.
     'num_classes': 8631,  # Dataset contains 8631 classes for classification
     'checkpoint_dir': checkpoint_path,
     'augment': True,
-    'weight_decay': 5e-4,
+    'weight_decay': 0.00098958,
     'momentum': 0.9,
     'optimizer': 'SGD',
     'scheduler': 'CosineAnnealingLR',
-    'Experiment_name': 'ResNet',
+    'Experiment_name': 'Best_Model',
 }
 
 # ============================================================
@@ -239,30 +239,30 @@ cls_test_dataset = ImageDataset(os.path.join(cls_data_dir, 'test'), val_transfor
 
 assert cls_train_dataset.classes == cls_val_dataset.classes, "Class mismatch!"
 
-# Dataloaders
-# cls_train_loader = torch.utils.data.DataLoader(
-#     dataset=cls_train_dataset,
-#     num_workers=4,
-#     batch_size=config['batch_size'],
-#     pin_memory=True,
-#     shuffle=True,
-# )
+Dataloaders
+cls_train_loader = torch.utils.data.DataLoader(
+    dataset=cls_train_dataset,
+    num_workers=4,
+    batch_size=config['batch_size'],
+    pin_memory=True,
+    shuffle=True,
+)
 
-# cls_val_loader = torch.utils.data.DataLoader(
-#     dataset=cls_val_dataset,
-#     num_workers=4,
-#     batch_size=config['batch_size'],
-#     pin_memory=True,
-#     shuffle=True,
-# )
+cls_val_loader = torch.utils.data.DataLoader(
+    dataset=cls_val_dataset,
+    num_workers=4,
+    batch_size=config['batch_size'],
+    pin_memory=True,
+    shuffle=True,
+)
 
-# cls_test_loader = torch.utils.data.DataLoader(
-#     dataset=cls_test_dataset,
-#     num_workers=4,
-#     batch_size=config['batch_size'],
-#     pin_memory=True,
-#     shuffle=True,
-# )
+cls_test_loader = torch.utils.data.DataLoader(
+    dataset=cls_test_dataset,
+    num_workers=4,
+    batch_size=config['batch_size'],
+    pin_memory=True,
+    shuffle=True,
+)
 
 # ---- Verification Dataset and Dataloaders ----
 class ImagePairDataset(Dataset):
@@ -353,21 +353,21 @@ ver_data_dir = os.path.join(config['data_root'], 'ver_data')
 ver_val_dataset = ImagePairDataset(ver_data_dir, os.path.join(config['data_root'], 'val_pairs.txt'), val_transforms)
 ver_test_dataset = ImagePairDataset(ver_data_dir, os.path.join(config['data_root'], 'test_pairs.txt'), val_transforms)
 
-# Dataloader
-# ver_val_loader = torch.utils.data.DataLoader(
-#     dataset=ver_val_dataset,
-#     num_workers=0,
-#     batch_size=config['batch_size'],
-#     pin_memory=True,
-#     shuffle=True,
-# )
-# ver_test_loader = torch.utils.data.DataLoader(
-#     dataset=ver_test_dataset,
-#     num_workers=0,
-#     batch_size=config['batch_size'],
-#     pin_memory=True,
-#     shuffle=False,
-# )
+Dataloader
+ver_val_loader = torch.utils.data.DataLoader(
+    dataset=ver_val_dataset,
+    num_workers=4,
+    batch_size=config['batch_size'],
+    pin_memory=True,
+    shuffle=True,
+)
+ver_test_loader = torch.utils.data.DataLoader(
+    dataset=ver_test_dataset,
+    num_workers=4,
+    batch_size=config['batch_size'],
+    pin_memory=True,
+    shuffle=False,
+)
 
 # ============================================================
 # Model Architecture
@@ -820,12 +820,12 @@ def valid_epoch_ver(model, pair_dataloader, device, fpr_targets=None):
 # ============================================================
 wandb.login(key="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")  # API Key is in your wandb account, under settings (wandb.ai/settings)
 
-# Create your wandb run
-# run = wandb.init(
-#     name=config['Experiment_name'],
-#     project="HW2P2",
-#     config=config
-# )
+Create your wandb run
+run = wandb.init(
+    name=config['Experiment_name'],
+    project="HW2P2",
+    config=config
+)
 
 # ============================================================
 # Checkpointing and Loading Model
@@ -894,258 +894,253 @@ def load_model(model, optimizer=None, scheduler=None, path="./checkpoint.pth", d
 # ============================================================
 # Experiments
 # ============================================================
-# if os.path.isfile(os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_combined.pth")): 
-#     model, optimizer, scheduler, epoch, metrics = load_model(model, optimizer, scheduler, os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_combined.pth"))
-#     start_epoch = epoch + 1
-#     best_cls_acc = metrics.get('valid_cls_acc', 0.0)
-#     best_ret_acc = metrics.get('valid_ret_acc', 0.0)
-#     best_combined_score = metrics.get('valid_combined_score', 0.0)
-# else:
-#     start_epoch = 0
-#     best_cls_acc = 0.0
-#     best_ret_acc = 0.0
-#     best_combined_score = 0.0
+if os.path.isfile(os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_combined.pth")): 
+    model, optimizer, scheduler, epoch, metrics = load_model(model, optimizer, scheduler, os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_combined.pth"))
+    start_epoch = epoch + 1
+    best_cls_acc = metrics.get('valid_cls_acc', 0.0)
+    best_ret_acc = metrics.get('valid_ret_acc', 0.0)
+    best_combined_score = metrics.get('valid_combined_score', 0.0)
+else:
+    start_epoch = 0
+    best_cls_acc = 0.0
+    best_ret_acc = 0.0
+    best_combined_score = 0.0
 
-# # Training setup
-# if __name__ == "__main__":
-#     # Training setup
-#     for epoch in range(start_epoch, config["epochs"]):
-#         print(f"\n=== Epoch {epoch + 1}/{config['epochs']} ===")
+# Training setup
+if __name__ == "__main__":
+    # Training setup
+    for epoch in range(start_epoch, config["epochs"]):
+        print(f"\n=== Epoch {epoch + 1}/{config['epochs']} ===")
 
-#         curr_lr = optimizer.param_groups[0]["lr"]
-#         # -----------------------------
-#         # Train
-#         # -----------------------------
-#         train_cls_acc, train_loss = train_epoch(
-#             model, cls_train_loader, optimizer, scaler, DEVICE, criterion
-#         )
-#         print(
-#             f"Train | Cls Acc: {train_cls_acc:.4f}% | Loss: {train_loss:.4f} | LR: {curr_lr:.6f}"
-#         )
+        curr_lr = optimizer.param_groups[0]["lr"]
+        # -----------------------------
+        # Train
+        # -----------------------------
+        train_cls_acc, train_loss = train_epoch(
+            model, cls_train_loader, optimizer, scaler, DEVICE, criterion
+        )
+        print(
+            f"Train | Cls Acc: {train_cls_acc:.4f}% | Loss: {train_loss:.4f} | LR: {curr_lr:.6f}"
+        )
 
-#         metrics = {
-#             "train_cls_acc": train_cls_acc,
-#             "train_loss": train_loss,
-#             "lr": curr_lr,
-#         }
+        metrics = {
+            "train_cls_acc": train_cls_acc,
+            "train_loss": train_loss,
+            "lr": curr_lr,
+        }
 
-#         # -----------------------------
-#         # Classification Validation
-#         # -----------------------------
-#         valid_cls_acc, valid_loss = valid_epoch_cls(
-#             model, cls_val_loader, DEVICE, criterion
-#         )
+        # -----------------------------
+        # Classification Validation
+        # -----------------------------
+        valid_cls_acc, valid_loss = valid_epoch_cls(
+            model, cls_val_loader, DEVICE, criterion
+        )
 
-#         print(f"Val (Cls) | Acc: {valid_cls_acc:.4f}% | Loss: {valid_loss:.4f}")
+        print(f"Val (Cls) | Acc: {valid_cls_acc:.4f}% | Loss: {valid_loss:.4f}")
 
-#         metrics.update({
-#             "valid_cls_acc": valid_cls_acc,
-#             "valid_loss": valid_loss,
-#         })
+        metrics.update({
+            "valid_cls_acc": valid_cls_acc,
+            "valid_loss": valid_loss,
+        })
 
-#         # -----------------------------
-#         # Verification / Retrieval Validation
-#         # -----------------------------
-#         valid_ret_metrics = valid_epoch_ver(model, ver_val_loader, DEVICE)
-#         valid_ret_acc = valid_ret_metrics["ACC"]
-#         valid_eer = valid_ret_metrics["EER"]
-#         print(f"Val (Veri) | ACC: {valid_ret_acc:.4f}% | EER: {valid_eer:.4f}%")
-#         metrics.update({
-#             "valid_ret_acc": valid_ret_acc,
-#             "valid_eer": valid_eer,
-#         })
+        # -----------------------------
+        # Verification / Retrieval Validation
+        # -----------------------------
+        valid_ret_metrics = valid_epoch_ver(model, ver_val_loader, DEVICE)
+        valid_ret_acc = valid_ret_metrics["ACC"]
+        valid_eer = valid_ret_metrics["EER"]
+        print(f"Val (Veri) | ACC: {valid_ret_acc:.4f}% | EER: {valid_eer:.4f}%")
+        metrics.update({
+            "valid_ret_acc": valid_ret_acc,
+            "valid_eer": valid_eer,
+        })
 
-#         # -----------------------------
-#         # Combined Score Calculation
-#         # -----------------------------
-#         valid_combined_score = 0.5 * valid_cls_acc + 0.5 * (100.0 - valid_eer)
-#         print(f"Val (Combined) | Score: {valid_combined_score:.4f}%")
-#         metrics.update({
-#             "valid_combined_score": valid_combined_score
-#         })
+        # -----------------------------
+        # Combined Score Calculation
+        # -----------------------------
+        valid_combined_score = 0.5 * valid_cls_acc + 0.5 * (100.0 - valid_eer)
+        print(f"Val (Combined) | Score: {valid_combined_score:.4f}%")
+        metrics.update({
+            "valid_combined_score": valid_combined_score
+        })
 
-#         # -----------------------------
-#         # Log metrics
-#         # -----------------------------
-#         if "run" in globals() and run is not None:
-#             run.log(metrics)
+        # -----------------------------
+        # Log metrics
+        # -----------------------------
+        if "run" in globals() and run is not None:
+            run.log(metrics)
 
-#         # -----------------------------
-#         # Step scheduler
-#         # Prepare LR for NEXT epoch
-#         # -----------------------------
-#         if scheduler is not None:
-#             scheduler.step()
+        # -----------------------------
+        # Step scheduler
+        # Prepare LR for NEXT epoch
+        # -----------------------------
+        if scheduler is not None:
+            scheduler.step()
 
-#         # -----------------------------
-#         # Save checkpoints
-#         # -----------------------------
-#         checkpoint_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_last.pth")
-#         save_model(model, optimizer, scheduler, metrics, epoch, checkpoint_path)
-#         print(f"Saved last epoch model: {checkpoint_path}")
+        # -----------------------------
+        # Save checkpoints
+        # -----------------------------
+        checkpoint_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_last.pth")
+        save_model(model, optimizer, scheduler, metrics, epoch, checkpoint_path)
+        print(f"Saved last epoch model: {checkpoint_path}")
 
-#         # Save best classification model
-#         if valid_cls_acc >= best_cls_acc:
-#             best_cls_acc = valid_cls_acc
-#             best_cls_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_cls.pth")
-#             save_model(model, optimizer, scheduler, metrics, epoch, best_cls_path)
-#             if "wandb" in globals():
-#                 wandb.save(best_cls_path)
-#             print(f"Saved best classification model: {best_cls_path}")
+        # Save best classification model
+        if valid_cls_acc >= best_cls_acc:
+            best_cls_acc = valid_cls_acc
+            best_cls_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_cls.pth")
+            save_model(model, optimizer, scheduler, metrics, epoch, best_cls_path)
+            if "wandb" in globals():
+                wandb.save(best_cls_path)
+            print(f"Saved best classification model: {best_cls_path}")
 
-#         # Save best retrieval model
-#         if valid_ret_acc >= best_ret_acc:
-#             best_ret_acc = valid_ret_acc
-#             best_ret_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_ret.pth")
-#             save_model(model, optimizer, scheduler, metrics, epoch, best_ret_path)
-#             if "wandb" in globals():
-#                 wandb.save(best_ret_path)
-#             print(f"Saved best retrieval model: {best_ret_path}")
+        # Save best retrieval model
+        if valid_ret_acc >= best_ret_acc:
+            best_ret_acc = valid_ret_acc
+            best_ret_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_ret.pth")
+            save_model(model, optimizer, scheduler, metrics, epoch, best_ret_path)
+            if "wandb" in globals():
+                wandb.save(best_ret_path)
+            print(f"Saved best retrieval model: {best_ret_path}")
 
-#         # Save best combined model
-#         if valid_combined_score >= best_combined_score:
-#             best_combined_score = valid_combined_score
-#             best_combined_path = os.path.join(
-#                 config["checkpoint_dir"], f"{config['Experiment_name']}_best_combined.pth"
-#             )
-#             save_model(
-#                 model, optimizer, scheduler, metrics, epoch, best_combined_path
-#             )
-#             if "wandb" in globals():
-#                 wandb.save(best_combined_path)
+        # Save best combined model
+        if valid_combined_score >= best_combined_score:
+            best_combined_score = valid_combined_score
+            best_combined_path = os.path.join(
+                config["checkpoint_dir"], f"{config['Experiment_name']}_best_combined.pth"
+            )
+            save_model(
+                model, optimizer, scheduler, metrics, epoch, best_combined_path
+            )
+            if "wandb" in globals():
+                wandb.save(best_combined_path)
 
-#             print(f"Saved best combined model: {best_combined_path}")
+            print(f"Saved best combined model: {best_combined_path}")
 
 
 # ============================================================
 # WandB Hyperparameter Sweep (Bayesian search)
 # ============================================================
  
-sweep_config = {
-    'method': 'bayes'
-}
+# sweep_config = {
+#     'method': 'bayes'
+# }
 
-metric = {
-    'name': 'valid_combined_score',
-    'goal': 'maximize'
-}
-sweep_config['metric'] = metric
+# metric = {
+#     'name': 'valid_combined_score',
+#     'goal': 'maximize'
+# }
+# sweep_config['metric'] = metric
 
-# Optimizer type is dropped from the sweep: SGD+momentum and Adam-family optimizers
-# want very different LR scales, so letting Bayesian search pick both jointly just
-# wastes trials on mismatched (optimizer, lr) combos instead of actually tuning LR.
-# SGD+momentum+cosine annealing is the standard recipe for a from-scratch ResNet, so
-# it's fixed here and every trial spends its budget on the knobs that move
-# valid_combined_score: learning_rate (highest leverage), weight_decay, and batch_size.
-# Momentum is likewise fixed — tuning it yields little over the standard 0.9.
-parameters_dict = {
-    'learning_rate': {
-        'distribution': 'log_uniform_values',
-        'min': 2e-2,
-        'max': 1e-1
-    },
-    'weight_decay': {
-        'distribution': 'log_uniform_values',
-        'min': 5e-4,
-        'max': 2e-3
-    },
-    'batch_size': {
-        'values': [256]
-    },
-    'momentum': {
-        'value': 0.9
-    },
-    'epochs': {
-        # Short per-trial budget — just enough to rank configs, not to fully train
-        'value': 20
-    }
-}
-sweep_config['parameters'] = parameters_dict
+# # Optimizer type is dropped from the sweep: SGD+momentum and Adam-family optimizers
+# # want very different LR scales, so letting Bayesian search pick both jointly just
+# # wastes trials on mismatched (optimizer, lr) combos instead of actually tuning LR.
+# # SGD+momentum+cosine annealing is the standard recipe for a from-scratch ResNet, so
+# # it's fixed here and every trial spends its budget on the knobs that move
+# # valid_combined_score: learning_rate (highest leverage), weight_decay, and batch_size.
+# # Momentum is likewise fixed — tuning it yields little over the standard 0.9.
+# parameters_dict = {
+#     'learning_rate': {
+#         'distribution': 'log_uniform_values',
+#         'min': 2e-2,
+#         'max': 1e-1
+#     },
+#     'weight_decay': {
+#         'distribution': 'log_uniform_values',
+#         'min': 5e-4,
+#         'max': 2e-3
+#     },
+#     'batch_size': {
+#         'values': [256]
+#     },
+#     'momentum': {
+#         'value': 0.9
+#     },
+#     'epochs': {
+#         # Short per-trial budget — just enough to rank configs, not to fully train
+#         'value': 20
+#     }
+# }
+# sweep_config['parameters'] = parameters_dict
 
-def train_sweep():
-    # Start a new run for this trial; wandb.config is filled in by the sweep agent
-    run = wandb.init()
-    cfg = wandb.config
+# def train_sweep():
+#     # Start a new run for this trial; wandb.config is filled in by the sweep agent
+#     run = wandb.init()
+#     cfg = wandb.config
 
-    torch.cuda.empty_cache()
-    gc.collect()
+#     torch.cuda.empty_cache()
+#     gc.collect()
 
-    # Only the DataLoaders need rebuilding per trial, since batch_size is swept.
-    # cls_train_dataset / cls_val_dataset / ver_val_dataset were already built once,
-    # above, so re-decoding images from disk on every trial is avoided.
-    trial_train_loader = torch.utils.data.DataLoader(
-        dataset=cls_train_dataset, batch_size=cfg.batch_size, shuffle=True,
-        num_workers=4, pin_memory=True,
-    )
-    trial_val_loader = torch.utils.data.DataLoader(
-        dataset=cls_val_dataset, batch_size=cfg.batch_size, shuffle=False,
-        num_workers=4, pin_memory=True,
-    )
-    trial_ver_loader = torch.utils.data.DataLoader(
-        dataset=ver_val_dataset, batch_size=cfg.batch_size, shuffle=False,
-        num_workers=4, pin_memory=True,
-    )
+#     # Only the DataLoaders need rebuilding per trial, since batch_size is swept.
+#     # cls_train_dataset / cls_val_dataset / ver_val_dataset were already built once,
+#     # above, so re-decoding images from disk on every trial is avoided.
+#     trial_train_loader = torch.utils.data.DataLoader(
+#         dataset=cls_train_dataset, batch_size=cfg.batch_size, shuffle=True,
+#         num_workers=4, pin_memory=True,
+#     )
+#     trial_val_loader = torch.utils.data.DataLoader(
+#         dataset=cls_val_dataset, batch_size=cfg.batch_size, shuffle=False,
+#         num_workers=4, pin_memory=True,
+#     )
+#     trial_ver_loader = torch.utils.data.DataLoader(
+#         dataset=ver_val_dataset, batch_size=cfg.batch_size, shuffle=False,
+#         num_workers=4, pin_memory=True,
+#     )
 
-    trial_model = Network(num_classes=config['num_classes']).to(DEVICE)
-    trial_criterion = nn.CrossEntropyLoss()
+#     trial_model = Network(num_classes=config['num_classes']).to(DEVICE)
+#     trial_criterion = nn.CrossEntropyLoss()
 
-    # Optimizer fixed to SGD+momentum (see rationale above) — only lr/weight_decay/
-    # batch_size vary across trials now.
-    trial_optimizer = torch.optim.SGD(
-        trial_model.parameters(), lr=cfg.learning_rate,
-        momentum=cfg.momentum, weight_decay=cfg.weight_decay,
-    )
+#     # Optimizer fixed to SGD+momentum (see rationale above) — only lr/weight_decay/
+#     # batch_size vary across trials now.
+#     trial_optimizer = torch.optim.SGD(
+#         trial_model.parameters(), lr=cfg.learning_rate,
+#         momentum=cfg.momentum, weight_decay=cfg.weight_decay,
+#     )
 
-    trial_scheduler = optim.lr_scheduler.CosineAnnealingLR(trial_optimizer, T_max=cfg.epochs)
-    trial_scaler = torch.amp.GradScaler(device='cuda')
+#     trial_scheduler = optim.lr_scheduler.CosineAnnealingLR(trial_optimizer, T_max=cfg.epochs)
+#     trial_scaler = torch.amp.GradScaler(device='cuda')
 
-    best_combined_score = 0.0  # init before the loop so the first epoch can always save
+#     best_combined_score = 0.0  # init before the loop so the first epoch can always save
 
-    for epoch in range(cfg.epochs):
-        curr_lr = float(trial_optimizer.param_groups[0]['lr'])  # for logging only
+#     for epoch in range(cfg.epochs):
+#         curr_lr = float(trial_optimizer.param_groups[0]['lr'])  # for logging only
 
-        train_cls_acc, train_loss = train_epoch(
-            trial_model, trial_train_loader, trial_optimizer, trial_scaler, DEVICE, trial_criterion
-        )
-        valid_cls_acc, valid_loss = valid_epoch_cls(
-            trial_model, trial_val_loader, DEVICE, trial_criterion
-        )
-        valid_ret_metrics = valid_epoch_ver(trial_model, trial_ver_loader, DEVICE)
-        valid_ret_acc = valid_ret_metrics['ACC']
-        valid_eer = valid_ret_metrics['EER']
+#         train_cls_acc, train_loss = train_epoch(
+#             trial_model, trial_train_loader, trial_optimizer, trial_scaler, DEVICE, trial_criterion
+#         )
+#         valid_cls_acc, valid_loss = valid_epoch_cls(
+#             trial_model, trial_val_loader, DEVICE, trial_criterion
+#         )
+#         valid_ret_metrics = valid_epoch_ver(trial_model, trial_ver_loader, DEVICE)
+#         valid_ret_acc = valid_ret_metrics['ACC']
+#         valid_eer = valid_ret_metrics['EER']
 
-        # Same combined metric used in the final training loop below, so the
-        # winning sweep config is directly comparable to full-length runs
-        valid_combined_score = 0.5 * valid_cls_acc + 0.5 * (100.0 - valid_eer)
+#         # Same combined metric used in the final training loop below, so the
+#         # winning sweep config is directly comparable to full-length runs
+#         valid_combined_score = 0.5 * valid_cls_acc + 0.5 * (100.0 - valid_eer)
 
-        metrics = {
-            'train_cls_acc': train_cls_acc, 'train_loss': train_loss,
-            'valid_cls_acc': valid_cls_acc, 'valid_loss': valid_loss,
-            'valid_ret_acc': valid_ret_acc, 'valid_eer': valid_eer,
-            'valid_combined_score': valid_combined_score, 'lr': curr_lr,
-        }
-        wandb.log(metrics)
+#         metrics = {
+#             'train_cls_acc': train_cls_acc, 'train_loss': train_loss,
+#             'valid_cls_acc': valid_cls_acc, 'valid_loss': valid_loss,
+#             'valid_ret_acc': valid_ret_acc, 'valid_eer': valid_eer,
+#             'valid_combined_score': valid_combined_score, 'lr': curr_lr,
+#         }
+#         wandb.log(metrics)
 
-        trial_scheduler.step()
+#         trial_scheduler.step()
 
-        # Only save when this trial actually improves on itself
-        if valid_combined_score > best_combined_score:
-            best_combined_score = valid_combined_score
-            sweep_ckpt_path = os.path.join(config['checkpoint_dir'], f"sweep_{run.id}.pth")
-            save_model(trial_model, trial_optimizer, trial_scheduler, metrics, epoch, sweep_ckpt_path)
-            print(f"New best trial score ({best_combined_score:.4f}) saved to {sweep_ckpt_path}")
+#         # Only save when this trial actually improves on itself
+#         if valid_combined_score > best_combined_score:
+#             best_combined_score = valid_combined_score
+#             sweep_ckpt_path = os.path.join(config['checkpoint_dir'], f"sweep_{run.id}.pth")
+#             save_model(trial_model, trial_optimizer, trial_scheduler, metrics, epoch, sweep_ckpt_path)
+#             print(f"New best trial score ({best_combined_score:.4f}) saved to {sweep_ckpt_path}")
 
-    run.finish()  # close out this trial's run so the next one starts clean
+#     run.finish()  # close out this trial's run so the next one starts clean
 
-    del trial_model, trial_optimizer, trial_scheduler, trial_scaler
-    torch.cuda.empty_cache()
-    gc.collect()
+#     del trial_model, trial_optimizer, trial_scheduler, trial_scaler
+#     torch.cuda.empty_cache()
+#     gc.collect()
 
-sweep_id = wandb.sweep(sweep_config, project="HW2P2")
-# count = number of trials to run. Running this again later with the same sweep_id
-# (e.g. from a different machine) resumes the same search instead of starting over.
-# Dropping optimizer from the search shrank this to a 3-dimensional problem
-# (learning_rate, weight_decay, batch_size), so fewer trials are needed to cover it
-# well than the original 5-dimensional version.
-# wandb.agent(sweep_id="tfj5x7iq", project="HW2P2", function=train_sweep, count=20, )
-wandb.agent(sweep_id, project="HW2P2", function=train_sweep, count=20)
+# sweep_id = wandb.sweep(sweep_config, project="HW2P2")
+# # wandb.agent(sweep_id="tfj5x7iq", project="HW2P2", function=train_sweep, count=20, )
+# wandb.agent(sweep_id, project="HW2P2", function=train_sweep, count=20)
