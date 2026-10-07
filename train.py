@@ -239,7 +239,7 @@ cls_test_dataset = ImageDataset(os.path.join(cls_data_dir, 'test'), val_transfor
 
 assert cls_train_dataset.classes == cls_val_dataset.classes, "Class mismatch!"
 
-Dataloaders
+# Dataloaders
 cls_train_loader = torch.utils.data.DataLoader(
     dataset=cls_train_dataset,
     num_workers=4,
@@ -353,7 +353,7 @@ ver_data_dir = os.path.join(config['data_root'], 'ver_data')
 ver_val_dataset = ImagePairDataset(ver_data_dir, os.path.join(config['data_root'], 'val_pairs.txt'), val_transforms)
 ver_test_dataset = ImagePairDataset(ver_data_dir, os.path.join(config['data_root'], 'test_pairs.txt'), val_transforms)
 
-Dataloader
+# Dataloader
 ver_val_loader = torch.utils.data.DataLoader(
     dataset=ver_val_dataset,
     num_workers=4,
