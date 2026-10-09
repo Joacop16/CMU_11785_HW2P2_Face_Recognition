@@ -892,7 +892,7 @@ def load_model(model, optimizer=None, scheduler=None, path="./checkpoint.pth", d
     return model, optimizer, scheduler, epoch, metrics
 
 # ============================================================
-# Experiments
+# Experiments (for 1 specific run)
 # ============================================================
 if os.path.isfile(os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_combined.pth")): 
     model, optimizer, scheduler, epoch, metrics = load_model(model, optimizer, scheduler, os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_combined.pth"))
@@ -907,118 +907,118 @@ else:
     best_combined_score = 0.0
 
 # Training setup
-if __name__ == "__main__":
-    # Training setup
-    for epoch in range(start_epoch, config["epochs"]):
-        print(f"\n=== Epoch {epoch + 1}/{config['epochs']} ===")
+# if __name__ == "__main__":
+#     # Training setup
+#     for epoch in range(start_epoch, config["epochs"]):
+#         print(f"\n=== Epoch {epoch + 1}/{config['epochs']} ===")
 
-        curr_lr = optimizer.param_groups[0]["lr"]
-        # -----------------------------
-        # Train
-        # -----------------------------
-        train_cls_acc, train_loss = train_epoch(
-            model, cls_train_loader, optimizer, scaler, DEVICE, criterion
-        )
-        print(
-            f"Train | Cls Acc: {train_cls_acc:.4f}% | Loss: {train_loss:.4f} | LR: {curr_lr:.6f}"
-        )
+#         curr_lr = optimizer.param_groups[0]["lr"]
+#         # -----------------------------
+#         # Train
+#         # -----------------------------
+#         train_cls_acc, train_loss = train_epoch(
+#             model, cls_train_loader, optimizer, scaler, DEVICE, criterion
+#         )
+#         print(
+#             f"Train | Cls Acc: {train_cls_acc:.4f}% | Loss: {train_loss:.4f} | LR: {curr_lr:.6f}"
+#         )
 
-        metrics = {
-            "train_cls_acc": train_cls_acc,
-            "train_loss": train_loss,
-            "lr": curr_lr,
-        }
+#         metrics = {
+#             "train_cls_acc": train_cls_acc,
+#             "train_loss": train_loss,
+#             "lr": curr_lr,
+#         }
 
-        # -----------------------------
-        # Classification Validation
-        # -----------------------------
-        valid_cls_acc, valid_loss = valid_epoch_cls(
-            model, cls_val_loader, DEVICE, criterion
-        )
+#         # -----------------------------
+#         # Classification Validation
+#         # -----------------------------
+#         valid_cls_acc, valid_loss = valid_epoch_cls(
+#             model, cls_val_loader, DEVICE, criterion
+#         )
 
-        print(f"Val (Cls) | Acc: {valid_cls_acc:.4f}% | Loss: {valid_loss:.4f}")
+#         print(f"Val (Cls) | Acc: {valid_cls_acc:.4f}% | Loss: {valid_loss:.4f}")
 
-        metrics.update({
-            "valid_cls_acc": valid_cls_acc,
-            "valid_loss": valid_loss,
-        })
+#         metrics.update({
+#             "valid_cls_acc": valid_cls_acc,
+#             "valid_loss": valid_loss,
+#         })
 
-        # -----------------------------
-        # Verification / Retrieval Validation
-        # -----------------------------
-        valid_ret_metrics = valid_epoch_ver(model, ver_val_loader, DEVICE)
-        valid_ret_acc = valid_ret_metrics["ACC"]
-        valid_eer = valid_ret_metrics["EER"]
-        print(f"Val (Veri) | ACC: {valid_ret_acc:.4f}% | EER: {valid_eer:.4f}%")
-        metrics.update({
-            "valid_ret_acc": valid_ret_acc,
-            "valid_eer": valid_eer,
-        })
+#         # -----------------------------
+#         # Verification / Retrieval Validation
+#         # -----------------------------
+#         valid_ret_metrics = valid_epoch_ver(model, ver_val_loader, DEVICE)
+#         valid_ret_acc = valid_ret_metrics["ACC"]
+#         valid_eer = valid_ret_metrics["EER"]
+#         print(f"Val (Veri) | ACC: {valid_ret_acc:.4f}% | EER: {valid_eer:.4f}%")
+#         metrics.update({
+#             "valid_ret_acc": valid_ret_acc,
+#             "valid_eer": valid_eer,
+#         })
 
-        # -----------------------------
-        # Combined Score Calculation
-        # -----------------------------
-        valid_combined_score = 0.5 * valid_cls_acc + 0.5 * (100.0 - valid_eer)
-        print(f"Val (Combined) | Score: {valid_combined_score:.4f}%")
-        metrics.update({
-            "valid_combined_score": valid_combined_score
-        })
+#         # -----------------------------
+#         # Combined Score Calculation
+#         # -----------------------------
+#         valid_combined_score = 0.5 * valid_cls_acc + 0.5 * (100.0 - valid_eer)
+#         print(f"Val (Combined) | Score: {valid_combined_score:.4f}%")
+#         metrics.update({
+#             "valid_combined_score": valid_combined_score
+#         })
 
-        # -----------------------------
-        # Log metrics
-        # -----------------------------
-        if "run" in globals() and run is not None:
-            run.log(metrics)
+#         # -----------------------------
+#         # Log metrics
+#         # -----------------------------
+#         if "run" in globals() and run is not None:
+#             run.log(metrics)
 
-        # -----------------------------
-        # Step scheduler
-        # Prepare LR for NEXT epoch
-        # -----------------------------
-        if scheduler is not None:
-            scheduler.step()
+#         # -----------------------------
+#         # Step scheduler
+#         # Prepare LR for NEXT epoch
+#         # -----------------------------
+#         if scheduler is not None:
+#             scheduler.step()
 
-        # -----------------------------
-        # Save checkpoints
-        # -----------------------------
-        checkpoint_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_last.pth")
-        save_model(model, optimizer, scheduler, metrics, epoch, checkpoint_path)
-        print(f"Saved last epoch model: {checkpoint_path}")
+#         # -----------------------------
+#         # Save checkpoints
+#         # -----------------------------
+#         checkpoint_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_last.pth")
+#         save_model(model, optimizer, scheduler, metrics, epoch, checkpoint_path)
+#         print(f"Saved last epoch model: {checkpoint_path}")
 
-        # Save best classification model
-        if valid_cls_acc >= best_cls_acc:
-            best_cls_acc = valid_cls_acc
-            best_cls_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_cls.pth")
-            save_model(model, optimizer, scheduler, metrics, epoch, best_cls_path)
-            if "wandb" in globals():
-                wandb.save(best_cls_path)
-            print(f"Saved best classification model: {best_cls_path}")
+#         # Save best classification model
+#         if valid_cls_acc >= best_cls_acc:
+#             best_cls_acc = valid_cls_acc
+#             best_cls_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_cls.pth")
+#             save_model(model, optimizer, scheduler, metrics, epoch, best_cls_path)
+#             if "wandb" in globals():
+#                 wandb.save(best_cls_path)
+#             print(f"Saved best classification model: {best_cls_path}")
 
-        # Save best retrieval model
-        if valid_ret_acc >= best_ret_acc:
-            best_ret_acc = valid_ret_acc
-            best_ret_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_ret.pth")
-            save_model(model, optimizer, scheduler, metrics, epoch, best_ret_path)
-            if "wandb" in globals():
-                wandb.save(best_ret_path)
-            print(f"Saved best retrieval model: {best_ret_path}")
+#         # Save best retrieval model
+#         if valid_ret_acc >= best_ret_acc:
+#             best_ret_acc = valid_ret_acc
+#             best_ret_path = os.path.join(config["checkpoint_dir"], f"{config['Experiment_name']}_best_ret.pth")
+#             save_model(model, optimizer, scheduler, metrics, epoch, best_ret_path)
+#             if "wandb" in globals():
+#                 wandb.save(best_ret_path)
+#             print(f"Saved best retrieval model: {best_ret_path}")
 
-        # Save best combined model
-        if valid_combined_score >= best_combined_score:
-            best_combined_score = valid_combined_score
-            best_combined_path = os.path.join(
-                config["checkpoint_dir"], f"{config['Experiment_name']}_best_combined.pth"
-            )
-            save_model(
-                model, optimizer, scheduler, metrics, epoch, best_combined_path
-            )
-            if "wandb" in globals():
-                wandb.save(best_combined_path)
+#         # Save best combined model
+#         if valid_combined_score >= best_combined_score:
+#             best_combined_score = valid_combined_score
+#             best_combined_path = os.path.join(
+#                 config["checkpoint_dir"], f"{config['Experiment_name']}_best_combined.pth"
+#             )
+#             save_model(
+#                 model, optimizer, scheduler, metrics, epoch, best_combined_path
+#             )
+#             if "wandb" in globals():
+#                 wandb.save(best_combined_path)
 
-            print(f"Saved best combined model: {best_combined_path}")
+#             print(f"Saved best combined model: {best_combined_path}")
 
 
 # ============================================================
-# WandB Hyperparameter Sweep (Bayesian search)
+# WandB Hyperparameter Sweep (Bayesian search) 
 # ============================================================
  
 # sweep_config = {
