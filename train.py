@@ -821,11 +821,11 @@ def valid_epoch_ver(model, pair_dataloader, device, fpr_targets=None):
 wandb.login(key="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")  # API Key is in your wandb account, under settings (wandb.ai/settings)
 
 # Create your wandb run
-run = wandb.init(
-    name=config['Experiment_name'],
-    project="HW2P2",
-    config=config
-)
+# run = wandb.init(
+#     name=config['Experiment_name'],
+#     project="HW2P2",
+#     config=config
+# )
 
 # ============================================================
 # Checkpointing and Loading Model
