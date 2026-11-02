@@ -16,4 +16,4 @@ conda activate /ocean/projects/cis250019p/mzhang23/TA/envs/IDLF26
 export PYTHONNOUSERSITE=1
 
 cd /jet/home/penuelap/
-python CMU_Intro_Deep_Learning_HWs/HW2P2/train.py
+python CMU_Intro_Deep_Learning_HWs/HW3P2/train.py
