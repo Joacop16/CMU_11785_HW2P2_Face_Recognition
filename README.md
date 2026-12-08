@@ -96,8 +96,6 @@ Final verification metrics on the validation pairs:
 | TPR @ FPR = 5e-3 | 95.52% |
 | TPR @ FPR = 1e-3 | 95.32% |
 
-![Weights & Biases training curves](assets/wandb_curves.png)
-
 ## What I learned
 
 - A strong closed-set classifier already gives a good verification system: the embedding was trained only with cross-entropy, yet it reaches 2.44% EER on pairs of identities it was never trained on.
